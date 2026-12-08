@@ -38,6 +38,27 @@
   .tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#17130e}
   .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .panel[hidden]{display:none}
+  .pair{cursor:zoom-in}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(8,7,6,.98);display:flex;flex-direction:column;padding:16px}
+  .lb[hidden]{display:none}
+  .lb-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;color:var(--text);margin-bottom:10px}
+  .lb-cap{color:var(--muted);font-size:14px}
+  .lb-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .lb button{font:600 15px/1 inherit;font-family:inherit;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#1d1a17;color:var(--text);cursor:pointer}
+  .lb button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#17130e}
+  .lb-stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lb-stage figure{margin:0;position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+  .lb-stage .tag{left:8px;top:8px;bottom:auto}
+  .lb .modes{display:none}
+  @media (max-width:720px){
+    .lb-stage{grid-template-columns:1fr}
+    .lb .modes{display:flex}
+    .lb-stage figure.off{display:none}
+    .lb-cap{order:2;width:100%}
+    .lb-stage .tag{display:none}
+    .lb-btns{width:100%;justify-content:space-between}
+  }
   .pair.natural .half{aspect-ratio:auto}
   .pair.natural .half img{height:auto}
   .tag{position:absolute;left:8px;bottom:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:4px 8px}
@@ -268,6 +289,22 @@
   </div>
 </footer>
 
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Before and after preview">
+  <div class="lb-bar">
+    <span class="lb-cap" id="lbCap"></span>
+    <div class="lb-btns">
+      <span class="modes" style="gap:8px"><button id="lbB" aria-pressed="false">Before</button><button id="lbA" aria-pressed="true">After</button></span>
+      <button id="lbPrev" aria-label="Previous">&#8249;</button>
+      <button id="lbNext" aria-label="Next">&#8250;</button>
+      <button id="lbClose" aria-label="Close preview">&#10005;</button>
+    </div>
+  </div>
+  <div class="lb-stage">
+    <figure id="lbFb"><img id="lbImgB" alt="Before edit" draggable="false"><span class="tag">Before</span></figure>
+    <figure id="lbFa"><img id="lbImgA" alt="After edit" draggable="false"><span class="tag">After</span></figure>
+  </div>
+</div>
+
 <script>
   (function(){
     var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
@@ -275,6 +312,26 @@
     tabs.forEach(function(t){t.addEventListener('click',function(){show(t.getAttribute('aria-controls'));history.replaceState(null,'','#'+t.getAttribute('aria-controls'));});});
     function fromHash(){var h=location.hash.slice(1);if(h==='weddings'||h==='studio'){show(h);document.getElementById('work').scrollIntoView();}}
     window.addEventListener('hashchange',fromHash);fromHash();
+  })();
+  (function(){
+    var lb=document.getElementById('lb'),ib=document.getElementById('lbImgB'),ia=document.getElementById('lbImgA'),
+        cap=document.getElementById('lbCap'),fb=document.getElementById('lbFb'),fa=document.getElementById('lbFa'),
+        bB=document.getElementById('lbB'),bA=document.getElementById('lbA'),list=[],i=0;
+    function figs(){var p=document.querySelector('.panel:not([hidden])');return [].slice.call((p||document).querySelectorAll('figure'));}
+    function mode(after){fa.classList.toggle('off',!after);fb.classList.toggle('off',after);bA.setAttribute('aria-pressed',after);bB.setAttribute('aria-pressed',!after);}
+    function show(k){i=(k+list.length)%list.length;var f=list[i],im=f.querySelectorAll('.half img');ib.src=im[0].src;ia.src=im[1].src;var c=f.querySelector('figcaption');cap.textContent=c?c.textContent:'';}
+    function open(f){list=figs();var k=list.indexOf(f);mode(true);show(k<0?0:k);lb.hidden=false;document.body.style.overflow='hidden';document.getElementById('lbClose').focus();}
+    function close(){lb.hidden=true;document.body.style.overflow='';}
+    document.querySelectorAll('.pair').forEach(function(p){p.addEventListener('click',function(){open(p.closest('figure'));});});
+    document.getElementById('lbClose').addEventListener('click',close);
+    document.getElementById('lbPrev').addEventListener('click',function(){show(i-1);});
+    document.getElementById('lbNext').addEventListener('click',function(){show(i+1);});
+    bB.addEventListener('click',function(){mode(false);});bA.addEventListener('click',function(){mode(true);});
+    lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('lb-stage')||e.target.tagName==='FIGURE')close();});
+    lb.addEventListener('contextmenu',function(e){if(e.target.tagName==='IMG')e.preventDefault();});
+    document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);});
+    var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+    lb.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)show(dx<0?i+1:i-1);x0=null;});
   })();
   document.getElementById('y').textContent = new Date().getFullYear();
 </script>
