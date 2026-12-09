@@ -26,6 +26,7 @@
   .hero .wrap{text-align:center}.hero h1{margin:0 auto;max-width:24ch}.hero .lead{margin:22px auto 32px}
   .hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:72px;padding-top:140px}
   .hero .lead{color:#ddd6cb}
+  .hero-tag{position:absolute;z-index:2;top:13%;left:0;right:0;text-align:center;font-size:clamp(16px,1.6vw,24px);font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.5)}
   .eyebrow{color:var(--accent);font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
   h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(36px,5.5vw,60px);line-height:1.1;max-width:15ch}
   .lead{color:var(--muted);font-size:19px;max-width:56ch;margin:24px 0 36px}
@@ -97,6 +98,7 @@
   @media(max-width:720px){
     .strip{grid-template-columns:repeat(3,1fr)}.strip img:nth-child(2),.strip img:nth-child(4){display:none}
     .hero .wrap{padding-bottom:48px}
+    .hero-tag{top:9%;font-size:14px;letter-spacing:.24em}
     .hero::after{background:linear-gradient(180deg,rgba(0,0,0,.1) 0%,rgba(0,0,0,.55) 30%,rgba(0,0,0,.85) 60%,rgba(0,0,0,.96) 100%)}
     .brand{letter-spacing:.22em;font-size:12px}
     .burger{display:flex}
@@ -123,9 +125,9 @@
 
 <main>
   <div class="hero">
+    <p class="hero-tag">Wedding &amp; portrait editing</p>
     <div class="strip" aria-hidden="true"><img src="images/hero-1.jpg" alt=""><img src="images/hero-2.jpg" alt=""><img src="images/hero-3.jpg" alt=""><img src="images/hero-4.jpg" alt=""><img src="images/hero-5.jpg" alt=""></div>
     <div class="wrap">
-      <p class="eyebrow">Wedding &amp; portrait editing</p>
       <h1>Your galleries, edited by a photographer who shoots weddings too.</h1>
       <p class="lead">I've photographed weddings and portraits for over ten years. I cull, colour-match and retouch your galleries in your style, so you can stop editing at midnight and go back to shooting.</p>
       <a class="btn" href="#trial">Try 5 free edits + 1 retouch</a>
